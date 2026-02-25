@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Completa MercadoLibre</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+        
+        .tabs {
+            display: flex;
+            background-color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px 20px;
+            text-align: center;
+            cursor: pointer;
+            background-color: #f9f9f9;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .tab:hover {
+            background-color: #e8e8e8;
+        }
+        
+        .tab.active {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .calculator-card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+        
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #45a049;
+        }
+        
+        .secondary-btn {
+            background-color: #2196F3;
+        }
+        
+        .secondary-btn:hover {
+            background-color: #1976D2;
+        }
+        
+        .results {
+            margin-top: 30px;
+            padding: 25px;
+            background-color: #f0f8ff;
+            border-radius: 8px;
+            border: 1px solid #d1e7f5;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .result-label {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .result-value {
+            color: #4CAF50;
+            font-weight: 600;
+            font-size: 18px;
+        }
+        
+        .highlight-box {
+            background-color: #fff3cd;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border: 1px solid #ffeaa7;
+        }
+
+        .info-box {
+            background-color: #e3f2fd;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #bbdefb;
+        }
+        
+        .info-box h3 {
+            margin-bottom: 10px;
+            color: #1976D2;
+        }
+        
+        .warning-box {
+            background-color: #ffebee;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border: 1px solid #ffcdd2;
+            color: #b91c1c;
+            font-weight: 600;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #4CAF50;
+            color: white;
+            font-weight: 600;
+            position: sticky;
+            top: 50px;
+        }
+        
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .profit {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+
+        .loss {
+            color: #f44336;
+            font-weight: bold;
+        }
+        
+        #file-input {
+            display: none;
+        }
+
+        .file-label {
+            display: inline-block;
+            padding: 12px 25px;
+            background-color: #FF9800;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        .file-label:hover {
+            background-color: #F57C00;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .config-row {
+            display: flex;
+            gap: 20px;
+            align-items: end;
+            margin-bottom: 20px;
+        }
+        
+        .config-row .input-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        
+        .template-table {
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        
+        .template-table th {
+            background-color: #2196F3;
+            padding: 8px;
+        }
+        
+        .template-table td {
+            padding: 8px;
+            background-color: #f9f9f9;
+        }
+        
+        .calculation-note {
+            background-color: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            border: 1px solid #a5d6a7;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 768px) {
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+            
+            .config-row {
+                flex-direction: column;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            table {
+                font-size: 12px;
+            }
+            
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🧮 Calculadora Completa MercadoLibre</h1>
+    </div>
+    
+    <div class="tabs">
+        <button class="tab active" onclick="showTab('mxn')">💰 Productos MXN</button>
+        <button class="tab" onclick="showTab('usd')">💵 Importación USD</button>
+        <button class="tab" onclick="showTab('masiva')">📊 Calculadora Masiva</button>
+    </div>
+    
+    <!-- Tab 1: Productos en Pesos -->
+    <div id="mxn" class="tab-content active">
+        <div class="calculator-card">
+            <h2>Calculadora para Productos Nacionales (MXN)</h2>
+            
+            <div class="two-column">
+                <div class="input-group">
+                    <label for="mxn-costo">Costo del producto (sin IVA):</label>
+                    <input type="number" id="mxn-costo" step="0.01" placeholder="Ej: 200">
+                </div>
+                
+                <div class="input-group">
+                    <label for="mxn-envio">Costo de envío (con IVA):</label>
+                    <input type="number" id="mxn-envio" step="0.01" value="120">
+                </div>
+                
+                <div class="input-group">
+                    <label for="mxn-publicacion">Tipo de publicación:</label>
+                    <select id="mxn-publicacion">
+                        <option value="0.13">Clásica (13%)</option>
+                        <option value="0.175">Premium (17.5%)</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label for="mxn-utilidad">Margen deseado (% sobre precio sin IVA):</label>
+                    <input type="number" id="mxn-utilidad" step="0.01" value="30">
+                </div>
+            </div>
+            
+            <button onclick="calcularMXN()">Calcular Precio de Venta</button>
+            
+            <div id="mxn-results" class="results" style="display: none;">
+                <h3>📊 Resultados del Cálculo</h3>
+                <div class="result-item">
+                    <span class="result-label">1. Precio base (con margen):</span>
+                    <span class="result-value" id="mxn-precio-sin-iva">$0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">2. + IVA (16%):</span>
+                    <span class="result-value" id="mxn-iva">$0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">3. = Precio con IVA:</span>
+                    <span class="result-value" id="mxn-precio-con-iva">$0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">4. + Envío:</span>
+                    <span class="result-value" id="mxn-envio-cobrado">$0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">5. PRECIO DE VENTA FINAL:</span>
+                    <span class="result-value" id="mxn-precio-venta-final" style="font-size: 22px;">$0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Comisión MercadoLibre:</span>
+                    <span class="result-value" id="mxn-comision">$0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Dinero que recibes:</span>
+                    <span class="result-value" id="mxn-recibido">$0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Costo del producto (sin IVA):</span>
+                    <span class="result-value" id="mxn-costo-producto">$0</span>
+                </div>
+                <div class="highlight-box">
+                    <div class="result-item" style="border: none;">
+                        <span class="result-label">Margen solicitado:</span>
+                        <span class="result-value" id="mxn-margen-teorico">0%</span>
+                    </div>
+                    <div class="result-item" style="border: none;">
+                        <span class="result-label">Utilidad neta:</span>
+                        <span class="result-value" id="mxn-ganancia">$0</span>
+                    </div>
+                    <div class="result-item" style="border: none;">
+                        <span class="result-label">Margen real obtenido:</span>
+                        <span class="result-value" id="mxn-porcentaje">0%</span>
+                    </div>
+                </div>
+                <div class="calculation-note">
+                    <strong>Método de cálculo:</strong> Precio base = Costo/(1-margen%), luego +IVA, +envío, y ajuste por comisión.
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tab 2: Importación USD -->
+    <div id="usd" class="tab-content">
+        <div class="calculator-card">
+            <h2>Calculadora para Importación (USD)</h2>
+            
+            <div class="two-column">
+                <div class="input-group">
+                    <label for="usd-costo">Costo del producto (USD):</label>
+                    <input type="number" id="usd-costo" step="0.01" placeholder="Ej: 50">
+                </div>
+                
+                <div class="input-group">
+                    <label for="usd-tipo-cambio">Tipo de cambio:</label>
+                    <input type="number" id="usd-tipo-cambio" step="0.01" value="17">
+                </div>
+
+                <div class="input-group">
+                    <label for="usd-arancel">Arancel de importación (%):</label>
+                    <input type="number" id="usd-arancel" step="0.01" value="18">
+                </div>
+
+                <div class="input-group">
+                    <label for="usd-envio">Costo de envío (con IVA, MXN):</label>
+                    <input type="number" id="usd-envio" step="0.01" value="120">
+                </div>
+                
+                <div class="input-group">
+                    <label for="usd-publicacion">Tipo de publicación:</label>
+                    <select id="usd-publicacion">
+                        <option value="0.13">Clásica (13%)</option>
+                        <option value="0.175">Premium (17.5%)</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label for="usd-utilidad">Margen deseado (% sobre precio sin IVA):</label>
+                    <input type="number" id="usd-utilidad" step="0.01" value="30">
+                </div>
+            </div>
+            
+            <button onclick="calcularUSD()">Calcular Precio de Venta</button>
+            
+            <div id="usd-results" class="results" style="display: none;">
+                <h3>📊 Resultados del Cálculo</h3>
+                <div class="result-item">
+                    <span class="result-label">0. Costo en MXN (con arancel):</span>
+                    <span class="result-value" id="usd-costo-base">$0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">1. Precio base (con margen):</span>
+                    <span class="result-value" id="usd-precio-sin-iva">$0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">2. + IVA (16%):</span>
+                    <span class="result-value" id="usd-iva">$0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">3. = Precio con IVA:</span>
+                    <span class="result-value" id="usd-precio-con-iva">$0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">4. + Envío:</span>
+                    <span class="result-value" id="usd-envio-cobrado">$0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">5. PRECIO DE VENTA FINAL:</span>
+                    <span class="result-value" id="usd-precio-venta-final" style="font-size: 22px;">$0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Comisión MercadoLibre:</span>
+                    <span class="result-value" id="usd-comision">$0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Dinero que recibes:</span>
+                    <span class="result-value" id="usd-recibido">$0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Costo del producto (con arancel):</span>
+                    <span class="result-value" id="usd-costo-producto">$0</span>
+                </div>
+                <div class="highlight-box">
+                    <div class="result-item" style="border: none;">
+                        <span class="result-label">Margen solicitado:</span>
+                        <span class="result-value" id="usd-margen-teorico">0%</span>
+                    </div>
+                    <div class="result-item" style="border: none;">
+                        <span class="result-label">Utilidad neta:</span>
+                        <span class="result-value" id="usd-ganancia">$0</span>
+                    </div>
+                    <div class="result-item" style="border: none;">
+                        <span class="result-label">Margen real obtenido:</span>
+                        <span class="result-value" id="usd-porcentaje">0%</span>
+                    </div>
+                </div>
+                <div class="calculation-note">
+                    <strong>Método de cálculo:</strong> Costo MXN = USD × TC × (1 + arancel%), luego Precio base = Costo/(1-margen%), +IVA, +envío, y ajuste por comisión.
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tab 3: Calculadora Masiva -->
+    <div id="masiva" class="tab-content">
+        <div class="calculator-card">
+            <h2>Calculadora Masiva con Excel</h2>
+            
+            <div class="info-box">
+                <h3>📋 Formato de la plantilla Excel:</h3>
+                <table class="template-table">
+                    <thead>
+                        <tr>
+                            <th>Columna A</th>
+                            <th>Columna B</th>
+                            <th>Columna C</th>
+                            <th>Columna D</th>
+                            <th>Columna E</th>
+                            <th>Columna F</th>
+                            <th>Columna G</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>LINEA</td>
+                            <td>SKU</td>
+                            <td>COSTO</td>
+                            <td>MONEDA: USD O MXN</td>
+                            <td>MARGEN</td>
+                            <td>ENVIO</td>
+                            <td>TIPO: CLASICA O PREMIUM</td>
+                        </tr>
+                        <tr>
+                            <td>Electrónica</td>
+                            <td>ELEC-001</td>
+                            <td>200</td>
+                            <td>MXN</td>
+                            <td>30</td>
+                            <td>120</td>
+                            <td>CLASICA</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p style="margin-top: 10px; color: #666;">
+                    <strong>Nota:</strong> El margen es sobre el precio sin IVA (N). El envío debe incluir IVA.
+                </p>
+            </div>
+            
+            <div class="config-row">
+                <div class="input-group">
+                    <label>Tipo de cambio USD (para importaciones):</label>
+                    <input type="number" id="masiva-tipo-cambio" value="17" step="0.01">
+                </div>
+                <div class="input-group">
+                    <label>Arancel de importación (%):</label>
+                    <input type="number" id="masiva-arancel" value="18" step="0.01">
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button onclick="descargarPlantillaMasiva()" class="secondary-btn">
+                    📥 Descargar Plantilla Excel
+                </button>
+                <label for="file-input" class="file-label">
+                    📤 Cargar Excel con Productos
+                </label>
+                <input type="file" id="file-input" accept=".xlsx,.xls" onchange="procesarExcelMasivo(this)">
+            </div>
+            
+            <div id="masiva-results" style="display: none;">
+                <div class="highlight-box" id="masiva-summary"></div>
+                <button onclick="exportarResultadosMasivos()" class="secondary-btn">
+                    💾 Exportar Resultados a Excel
+                </button>
+                <div id="masiva-table"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        // Constante para el IVA
+        const IVA = 0.16;
+        
+        // Funciones de navegación
+        function showTab(tabName) {
+            // Ocultar todos los tabs
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Mostrar el tab seleccionado
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        // Función de formateo
+        function formatMoney(n) {
+            return '$' + Math.round(n).toLocaleString('es-MX');
+        }
+        
+        // NUEVA función core con la lógica simplificada del usuario
+        function calcCore(C, S_gross, F, m) {
+            // Verificar que el margen sea viable
+            if (m >= 1) {
+                return { error: 'El margen debe ser menor al 100%' };
+            }
+            
+            // PASO 1: Calcular precio base con margen sobre lo que recibes
+            const precioBase = C / (1 - m);
+            
+            // PASO 2: Agregar IVA
+            const precioConIVA = precioBase * (1 + IVA);
+            
+            // PASO 3: Agregar envío
+            const precioMasEnvio = precioConIVA + S_gross;
+            
+            // PASO 4: Ajustar por comisión de MercadoLibre
+            const precioFinal = precioMasEnvio / (1 - F);
+            
+            // Calcular valores derivados
+            const comision = precioFinal * F;
+            const recibido = precioFinal - comision - S_gross;
+            
+            return {
+                N: precioBase,          // Precio sin IVA
+                P: precioFinal,         // Precio final de venta
+                com: comision,          // Comisión ML
+                recibido: recibido,     // Lo que recibes
+                precioConIVA: precioConIVA,  // Precio con IVA antes de envío
+                precioMasEnvio: precioMasEnvio  // Precio con IVA y envío
+            };
+        }
+        
+        // Calculadora MXN con la nueva lógica simplificada
+        function calcularMXN() {
+            const C = parseFloat(document.getElementById('mxn-costo').value || '0');      // sin IVA
+            const S = parseFloat(document.getElementById('mxn-envio').value || '0');      // con IVA
+            const F = parseFloat(document.getElementById('mxn-publicacion').value || '0'); // comisión
+            const m = parseFloat(document.getElementById('mxn-utilidad').value || '0') / 100; // margen
+            
+            if (!C || C <= 0) {
+                alert('Por favor ingresa un costo válido');
+                return;
+            }
+            
+            const r = calcCore(C, S, F, m);
+            
+            if (r.error) {
+                // Mostrar error en lugar de resultados
+                document.getElementById('mxn-results').innerHTML = 
+                    `<div class="warning-box">${r.error}</div>`;
+                document.getElementById('mxn-results').style.display = 'block';
+                return;
+            }
+            
+            // Calcular utilidad REAL (precio base menos costo, ambos sin IVA)
+            const utilidadReal = r.N - C;
+            const porcentajeReal = (utilidadReal / r.N) * 100;
+            
+            // Mostrar resultados con el nuevo flujo
+            document.getElementById('mxn-precio-sin-iva').textContent = formatMoney(r.N);
+            document.getElementById('mxn-iva').textContent = formatMoney(r.N * IVA);
+            document.getElementById('mxn-precio-con-iva').textContent = formatMoney(r.precioConIVA);
+            document.getElementById('mxn-comision').textContent = '-' + formatMoney(r.com);
+            document.getElementById('mxn-envio-cobrado').textContent = '+' + formatMoney(S);
+            document.getElementById('mxn-recibido').textContent = formatMoney(r.recibido);
+            document.getElementById('mxn-costo-producto').textContent = '-' + formatMoney(C);
+            
+            // Mostrar margen teórico
+            document.getElementById('mxn-margen-teorico').textContent = (m * 100).toFixed(1) + '%';
+            
+            // Mostrar utilidad real y porcentaje
+            const gananciaElement = document.getElementById('mxn-ganancia');
+            const porcentajeElement = document.getElementById('mxn-porcentaje');
+            
+            gananciaElement.textContent = '+' + formatMoney(utilidadReal);
+            gananciaElement.style.color = '#4CAF50';
+            porcentajeElement.textContent = porcentajeReal.toFixed(1) + '%';
+            porcentajeElement.style.color = '#4CAF50';
+            
+            // Actualizar el precio final de venta
+            document.getElementById('mxn-precio-venta-final').textContent = formatMoney(r.P);
+            
+            document.getElementById('mxn-results').style.display = 'block';
+        }
+        
+        // Calculadora USD con la nueva lógica simplificada
+        function calcularUSD() {
+            const C_usd = parseFloat(document.getElementById('usd-costo').value || '0');
+            const tc = parseFloat(document.getElementById('usd-tipo-cambio').value || '0');
+            const arancelPct = parseFloat(document.getElementById('usd-arancel').value || '0');
+            const S = parseFloat(document.getElementById('usd-envio').value || '0');
+            const F = parseFloat(document.getElementById('usd-publicacion').value || '0');
+            const m = parseFloat(document.getElementById('usd-utilidad').value || '0') / 100;
+
+            if (!C_usd || C_usd <= 0) {
+                alert('Por favor ingresa un costo válido');
+                return;
+            }
+
+            // Para USD: primero convertir a pesos con arancel
+            // Costo base MXN = USD × tipo de cambio × (1 + arancel%)
+            const factorArancel = 1 + (arancelPct / 100);
+            const C_mxn = C_usd * tc * factorArancel;
+            
+            const r = calcCore(C_mxn, S, F, m);
+            
+            if (r.error) {
+                // Mostrar error en lugar de resultados
+                document.getElementById('usd-results').innerHTML = 
+                    `<div class="warning-box">${r.error}</div>`;
+                document.getElementById('usd-results').style.display = 'block';
+                return;
+            }
+            
+            // Calcular utilidad REAL (precio base menos costo con arancel)
+            const utilidadReal = r.N - C_mxn;
+            const porcentajeReal = (utilidadReal / r.N) * 100;
+            
+            // Mostrar resultados con el nuevo flujo
+            document.getElementById('usd-costo-base').textContent = formatMoney(C_mxn);
+            document.getElementById('usd-precio-sin-iva').textContent = formatMoney(r.N);
+            document.getElementById('usd-iva').textContent = formatMoney(r.N * IVA);
+            document.getElementById('usd-precio-con-iva').textContent = formatMoney(r.precioConIVA);
+            document.getElementById('usd-comision').textContent = '-' + formatMoney(r.com);
+            document.getElementById('usd-envio-cobrado').textContent = '+' + formatMoney(S);
+            document.getElementById('usd-recibido').textContent = formatMoney(r.recibido);
+            document.getElementById('usd-costo-producto').textContent = '-' + formatMoney(C_mxn);
+            
+            // Mostrar margen teórico
+            document.getElementById('usd-margen-teorico').textContent = (m * 100).toFixed(1) + '%';
+            
+            // Mostrar utilidad real y porcentaje
+            const gananciaElement = document.getElementById('usd-ganancia');
+            const porcentajeElement = document.getElementById('usd-porcentaje');
+            
+            gananciaElement.textContent = '+' + formatMoney(utilidadReal);
+            gananciaElement.style.color = '#4CAF50';
+            porcentajeElement.textContent = porcentajeReal.toFixed(1) + '%';
+            porcentajeElement.style.color = '#4CAF50';
+            
+            // Actualizar el precio final de venta
+            document.getElementById('usd-precio-venta-final').textContent = formatMoney(r.P);
+            
+            document.getElementById('usd-results').style.display = 'block';
+        }
+        
+        // Calculadora Masiva
+        let resultadosMasivos = [];
+        
+        function descargarPlantillaMasiva() {
+            const datos = [
+                ['LINEA', 'SKU', 'COSTO', 'MONEDA: USD O MXN', 'MARGEN', 'ENVIO', 'TIPO: CLASICA O PREMIUM'],
+                ['Electrónica', 'ELEC-001', 200, 'MXN', 30, 120, 'CLASICA'],
+                ['Importados', 'IMP-001', 50, 'USD', 25, 120, 'PREMIUM'],
+                ['Hogar', 'HOG-001', 150, 'MXN', 35, 100, 'CLASICA'],
+                ['Juguetes', 'JUG-001', 25, 'USD', 40, 150, 'PREMIUM']
+            ];
+            
+            const ws = XLSX.utils.aoa_to_sheet(datos);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Productos");
+            
+            ws['!cols'] = [
+                {wch: 15}, // LINEA
+                {wch: 15}, // SKU
+                {wch: 10}, // COSTO
+                {wch: 10}, // MONEDA
+                {wch: 12}, // MARGEN
+                {wch: 10}, // ENVIO
+                {wch: 12}  // TIPO
+            ];
+            
+            XLSX.writeFile(wb, "Plantilla_MercadoLibre_Masiva.xlsx");
+        }
+        
+        function procesarExcelMasivo(input) {
+            const file = input.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, {type: 'array'});
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet);
+                    
+                    calcularPreciosMasivos(jsonData);
+                } catch (error) {
+                    alert('Error al leer el archivo: ' + error.message);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+        
+        function calcularPreciosMasivos(datos) {
+            const tipoCambio = parseFloat(document.getElementById('masiva-tipo-cambio').value);
+            const arancelMasivaPct = parseFloat(document.getElementById('masiva-arancel').value || '18');
+            const factorArancelMasiva = 1 + (arancelMasivaPct / 100);
+
+            resultadosMasivos = datos.map(row => {
+                const linea = row.LINEA || '';
+                const sku = row.SKU || '';
+                
+                // Parsear el costo
+                let costo = 0;
+                let moneda = 'MXN';
+                
+                const costoStr = String(row.COSTO || '0');
+                if (costoStr.includes('USD') || costoStr.includes('MXN')) {
+                    const parts = costoStr.split(' ');
+                    costo = parseFloat(parts[0]) || 0;
+                    moneda = parts[1] || 'MXN';
+                } else {
+                    costo = parseFloat(row.COSTO) || 0;
+                    moneda = row.MONEDA || row['MONEDA: USD O MXN'] || 'MXN';
+                }
+                
+                moneda = moneda.toUpperCase().trim();
+                
+                // Manejar margen
+                let margenPorcentaje;
+                const margenVal = row.MARGEN || row.UTILIDAD;
+                if (typeof margenVal === 'number') {
+                    margenPorcentaje = margenVal / 100;
+                } else {
+                    const margenStr = String(margenVal || '25');
+                    const margenNumero = parseFloat(margenStr.replace('%', ''));
+                    margenPorcentaje = margenNumero / 100;
+                }
+                
+                const envio = parseFloat(row.ENVIO) || 120;
+                const tipo = (row.TIPO || row['TIPO: CLASICA O PREMIUM'] || 'CLASICA').toUpperCase().trim();
+                const comision = tipo === 'PREMIUM' ? 0.175 : 0.13;
+                
+                // Calcular usando la nueva lógica simplificada
+                let C_base, resultado, errorMsg = '';
+                
+                if (moneda === 'USD') {
+                    // Para USD: costo base MXN = USD × TC × (1 + arancel%)
+                    C_base = costo * tipoCambio * factorArancelMasiva;
+                } else {
+                    // Para MXN, el costo base es el costo sin IVA
+                    C_base = costo;
+                }
+                
+                resultado = calcCore(C_base, envio, comision, margenPorcentaje);
+                
+                if (resultado.error) {
+                    errorMsg = resultado.error;
+                    // Valores por defecto si hay error
+                    resultado = {
+                        N: 0,
+                        P: 0,
+                        com: 0,
+                        recibido: 0,
+                        precioConIVA: 0,
+                        precioMasEnvio: 0
+                    };
+                }
+                
+                // Calcular utilidad REAL (precio base menos costo)
+                // Para USD: utilidad = precio base - costo con arancel
+                // Para MXN: utilidad = precio base - costo sin IVA
+                let utilidadReal = resultado.N - C_base;
+                let porcentajeReal = resultado.N > 0 ? (utilidadReal / resultado.N) * 100 : 0;
+                
+                return {
+                    linea,
+                    sku,
+                    costo: costo,
+                    moneda,
+                    margenDeseado: margenPorcentaje * 100,
+                    costoBase: C_base,
+                    precioSinIVA: resultado.N,
+                    iva: resultado.N * IVA,
+                    precioConIVA: resultado.precioConIVA,
+                    envio,
+                    tipo,
+                    comision: comision * 100,
+                    precioVenta: resultado.P,
+                    comisionML: resultado.com,
+                    dineroRecibido: resultado.recibido,
+                    utilidadReal: utilidadReal,
+                    porcentajeReal: porcentajeReal,
+                    error: errorMsg
+                };
+            });
+            
+            mostrarResultadosMasivos();
+        }
+        
+        function mostrarResultadosMasivos() {
+            const tableDiv = document.getElementById('masiva-table');
+            const summary = document.getElementById('masiva-summary');
+            
+            const totalProductos = resultadosMasivos.length;
+            const productosConError = resultadosMasivos.filter(r => r.error).length;
+            const productosValidos = resultadosMasivos.filter(r => !r.error);
+            const porcentajePromedio = productosValidos.length > 0 
+                ? productosValidos.reduce((sum, r) => sum + r.porcentajeReal, 0) / productosValidos.length 
+                : 0;
+            
+            summary.innerHTML = `
+                <h3>📊 Resumen</h3>
+                <p>Total de productos procesados: <strong>${totalProductos}</strong></p>
+                ${productosConError > 0 ? `<p style="color: #b91c1c;">Productos con error: <strong>${productosConError}</strong></p>` : ''}
+                <p>Porcentaje de utilidad promedio real: <strong>${porcentajePromedio.toFixed(1)}%</strong></p>
+                <p><em>Método: Precio base = Costo/(1-margen%), +IVA, +envío, ajuste por comisión</em></p>
+            `;
+            
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Línea</th>
+                            <th>SKU</th>
+                            <th>Costo</th>
+                            <th>Margen Deseado</th>
+                            <th>Precio base</th>
+                            <th>Con IVA</th>
+                            <th>PRECIO VENTA</th>
+                            <th>Comisión</th>
+                            <th>Envío</th>
+                            <th>Recibes</th>
+                            <th>Utilidad Real</th>
+                            <th>% Real</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            resultadosMasivos.forEach(row => {
+                if (row.error) {
+                    html += `
+                        <tr style="background-color: #ffebee;">
+                            <td>${row.linea}</td>
+                            <td>${row.sku}</td>
+                            <td colspan="10" style="color: #b91c1c; font-weight: bold;">${row.error}</td>
+                        </tr>
+                    `;
+                } else {
+                    const utilidadClass = row.utilidadReal > 0 ? 'profit' : 'loss';
+                    html += `
+                        <tr>
+                            <td>${row.linea}</td>
+                            <td>${row.sku}</td>
+                            <td>$${row.costo.toLocaleString('es-MX')} ${row.moneda}</td>
+                            <td>${row.margenDeseado.toFixed(1)}%</td>
+                            <td>$${Math.round(row.precioSinIVA).toLocaleString('es-MX')}</td>
+                            <td>$${Math.round(row.precioConIVA).toLocaleString('es-MX')}</td>
+                            <td><strong>$${Math.round(row.precioVenta).toLocaleString('es-MX')}</strong></td>
+                            <td>-$${Math.round(row.comisionML).toLocaleString('es-MX')}</td>
+                            <td>-$${row.envio.toLocaleString('es-MX')}</td>
+                            <td>$${Math.round(row.dineroRecibido).toLocaleString('es-MX')}</td>
+                            <td class="${utilidadClass}">$${Math.round(row.utilidadReal).toLocaleString('es-MX')}</td>
+                            <td class="${utilidadClass}">${row.porcentajeReal.toFixed(1)}%</td>
+                        </tr>
+                    `;
+                }
+            });
+            
+            html += '</tbody></table>';
+            tableDiv.innerHTML = html;
+            document.getElementById('masiva-results').style.display = 'block';
+        }
+        
+        function exportarResultadosMasivos() {
+            const datosExportar = resultadosMasivos.map(row => {
+                if (row.error) {
+                    return {
+                        'LINEA': row.linea,
+                        'SKU': row.sku,
+                        'ERROR': row.error
+                    };
+                }
+                return {
+                    'LINEA': row.linea,
+                    'SKU': row.sku,
+                    'COSTO_ORIGINAL': row.costo,
+                    'MONEDA': row.moneda,
+                    'MARGEN_DESEADO': row.margenDeseado.toFixed(1) + '%',
+                    'COSTO_BASE': Math.round(row.costoBase),
+                    'PRECIO_SIN_IVA': Math.round(row.precioSinIVA),
+                    'IVA': Math.round(row.iva),
+                    'PRECIO_CON_IVA': Math.round(row.precioConIVA),
+                    'TIPO_PUBLICACION': row.tipo,
+                    'PRECIO_VENTA': Math.round(row.precioVenta),
+                    'COMISION_ML': Math.round(row.comisionML),
+                    'ENVIO': row.envio,
+                    'DINERO_RECIBIDO': Math.round(row.dineroRecibido),
+                    'UTILIDAD_REAL': Math.round(row.utilidadReal),
+                    'PORCENTAJE_REAL': row.porcentajeReal.toFixed(1) + '%'
+                };
+            });
+            
+            const ws = XLSX.utils.json_to_sheet(datosExportar);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Resultados");
+            
+            ws['!cols'] = [
+                {wch: 15}, {wch: 15}, {wch: 15}, {wch: 10}, {wch: 15},
+                {wch: 15}, {wch: 15}, {wch: 15}, {wch: 15}, {wch: 15},
+                {wch: 15}, {wch: 10}, {wch: 15}, {wch: 15}, {wch: 15}, {wch: 15}
+            ];
+            
+            const fecha = new Date().toISOString().slice(0, 10);
+            XLSX.writeFile(wb, `Resultados_MercadoLibre_${fecha}.xlsx`);
+        }
+    </script>
+</body>
+</html>
